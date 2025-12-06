@@ -20,8 +20,7 @@ const KEYCHAIN_SERVICE_NAMES: &[&str] = &[
 #[derive(Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 enum WidgetPayload {
-    Active { data: ActivePayload },
-    Waiting { title: String, message: String },
+    Active { data: Box<ActivePayload> },
     Error { title: String, message: String },
 }
 
@@ -142,11 +141,13 @@ fn run() -> Result<WidgetPayload> {
         updated_at: cached_at.to_rfc3339(),
     };
 
-    Ok(WidgetPayload::Active { data })
+    Ok(WidgetPayload::Active { data: Box::new(data) })
 }
 
 fn get_cache_path() -> PathBuf {
-    std::env::temp_dir().join(CACHE_FILE_NAME)
+    dirs::cache_dir()
+        .unwrap_or_else(|| PathBuf::from("/tmp"))
+        .join(CACHE_FILE_NAME)
 }
 
 fn get_usage_with_cache(now: DateTime<Utc>) -> Result<(ApiResponse, DateTime<Utc>)> {

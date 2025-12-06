@@ -97,22 +97,11 @@ const styles = `
   min-width: 32px;
   text-align: right;
 }
-.cb-resets {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
 .cb-reset {
-  font-size: 10px;
+  font-size: 9px;
   color: #71717a;
-  display: flex;
-  justify-content: space-between;
-}
-.cb-reset-label {
-  color: #a1a1aa;
+  margin-left: 80px;
+  margin-top: 2px;
 }
 .cb-updated {
   margin-top: 8px;
@@ -204,34 +193,27 @@ const Frame = ({ children }) => (
   </div>
 );
 
-const UsageWindow = ({ label, window }) => {
+const UsageWindow = ({ label, window, showReset }) => {
   if (!window) return null;
   const usageClass = usageClassMap[window.usage_level] ?? usageClassMap.normal;
+  const resetTime = showReset ? formatResetTime(window.resets_at) : null;
+  const resetDuration = showReset ? formatDuration(window.resets_in_minutes) : null;
 
   return (
-    <div className="cb-window">
-      <span className="cb-window-label">{label}</span>
-      <div className="cb-bar-wrap">
-        <div className="cb-bar">
-          <div
-            className={`cb-fill ${usageClass}`}
-            style={{ width: `${Math.min(100, Math.max(0, window.utilization)).toFixed(1)}%` }}
-          />
+    <div className="cb-window-wrap">
+      <div className="cb-window">
+        <span className="cb-window-label">{label}</span>
+        <div className="cb-bar-wrap">
+          <div className="cb-bar">
+            <div
+              className={`cb-fill ${usageClass}`}
+              style={{ width: `${Math.min(100, Math.max(0, window.utilization)).toFixed(1)}%` }}
+            />
+          </div>
+          <span className="cb-percent">{window.utilization.toFixed(0)}%</span>
         </div>
-        <span className="cb-percent">{window.utilization.toFixed(0)}%</span>
       </div>
-    </div>
-  );
-};
-
-const ResetRow = ({ label, window }) => {
-  if (!window) return null;
-  const time = formatResetTime(window.resets_at);
-  const duration = formatDuration(window.resets_in_minutes);
-  return (
-    <div className="cb-reset">
-      <span className="cb-reset-label">{label}</span>
-      <span>{time} ({duration})</span>
+      {showReset && <div className="cb-reset">{resetTime} ({resetDuration})</div>}
     </div>
   );
 };
@@ -247,14 +229,10 @@ const ActiveCard = ({ data }) => {
         <span className="cb-pill">Live</span>
       </div>
       <div className="cb-windows">
-        <UsageWindow label="5-hour" window={data.five_hour} />
-        <UsageWindow label="7-day" window={data.seven_day} />
+        <UsageWindow label="5-hour" window={data.five_hour} showReset />
+        <UsageWindow label="7-day" window={data.seven_day} showReset />
         <UsageWindow label="Sonnet" window={data.seven_day_sonnet} />
         {data.seven_day_opus && <UsageWindow label="Opus" window={data.seven_day_opus} />}
-      </div>
-      <div className="cb-resets">
-        <ResetRow label="5-hour" window={data.five_hour} />
-        <ResetRow label="7-day" window={data.seven_day} />
       </div>
       {hasExtraUsage && (
         <div className="cb-extra">
