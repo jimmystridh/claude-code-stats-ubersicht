@@ -1,0 +1,14 @@
+#!/bin/zsh
+set -euo pipefail
+
+APP_ROOT="/Users/js/code/ubersicht/claude-code-stats"
+BIN="$APP_ROOT/target/release/claude-code-stats"
+
+if [[ ! -x "$BIN" ]]; then
+  cat <<'JSON'
+{"status":"error","title":"claude-code-stats not built","message":"Run cargo build --release in /Users/js/code/ubersicht/claude-code-stats"}
+JSON
+  exit 0
+fi
+
+exec "$BIN" --token-limit 120000000 --lookback-hours 120
