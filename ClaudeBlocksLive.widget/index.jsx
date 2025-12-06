@@ -12,150 +12,181 @@ const styles = `
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
   color: #f4f4f5;
   background: rgba(16, 16, 20, 0.78);
-  padding: 16px 20px;
-  border-radius: 14px;
-  min-width: 300px;
-  max-width: 380px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  padding: 12px 16px;
+  border-radius: 12px;
+  min-width: 280px;
+  max-width: 320px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(16px);
 }
 .cb-header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
+  font-size: 11px;
   color: #a1a1aa;
   align-items: center;
+  margin-bottom: 10px;
 }
 .cb-title {
   font-weight: 600;
   color: #e4e4e7;
-  font-size: 14px;
+  font-size: 12px;
 }
 .cb-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 4px;
+  font-size: 9px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 2px 8px;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
   border-radius: 999px;
   background: rgba(244, 244, 245, 0.12);
-  color: #f4f4f5;
-  width: fit-content;
+  color: #a1a1aa;
 }
 .cb-pill::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #22c55e;
-  box-shadow: 0 0 6px rgba(34, 197, 94, 0.8);
+  box-shadow: 0 0 4px rgba(34, 197, 94, 0.8);
 }
 .cb-windows {
-  margin-top: 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 .cb-window {
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 10px;
-  padding: 12px;
-}
-.cb-window-header {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 10px;
 }
-.cb-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #e4e4e7;
+.cb-window-label {
+  font-size: 11px;
+  color: #a1a1aa;
+  min-width: 70px;
+  flex-shrink: 0;
 }
-.cb-percent {
-  font-size: 18px;
-  font-weight: 700;
-  color: #f4f4f5;
+.cb-bar-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .cb-bar {
-  width: 100%;
+  flex: 1;
   background: rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  height: 6px;
-  margin-top: 8px;
+  border-radius: 3px;
+  height: 4px;
   overflow: hidden;
 }
 .cb-fill {
   height: 100%;
   transition: width 0.35s ease;
 }
-.cb-fill--normal {
-  background: linear-gradient(90deg, #22c55e, #10b981);
-}
-.cb-fill--warn {
-  background: linear-gradient(90deg, #facc15, #f97316);
-}
-.cb-fill--danger {
-  background: linear-gradient(90deg, #fb7185, #f97316);
-}
-.cb-fill--over {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
-}
-.cb-reset {
+.cb-fill--normal { background: linear-gradient(90deg, #22c55e, #10b981); }
+.cb-fill--warn { background: linear-gradient(90deg, #facc15, #f97316); }
+.cb-fill--danger { background: linear-gradient(90deg, #fb7185, #f97316); }
+.cb-fill--over { background: linear-gradient(90deg, #ef4444, #dc2626); }
+.cb-percent {
   font-size: 11px;
-  color: #a1a1aa;
-  margin-top: 6px;
-}
-.cb-extra {
-  margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(139, 92, 246, 0.12);
-  border: 1px solid rgba(139, 92, 246, 0.35);
-  font-size: 12px;
-  color: #ddd6fe;
-}
-.cb-updated {
-  margin-top: 12px;
-  font-size: 11px;
-  color: #71717a;
+  font-weight: 600;
+  color: #e4e4e7;
+  min-width: 32px;
   text-align: right;
 }
+.cb-resets {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cb-reset {
+  font-size: 10px;
+  color: #71717a;
+  display: flex;
+  justify-content: space-between;
+}
+.cb-reset-label {
+  color: #a1a1aa;
+}
+.cb-updated {
+  margin-top: 8px;
+  font-size: 9px;
+  color: #52525b;
+  text-align: right;
+}
+.cb-extra {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  font-size: 10px;
+  color: #c4b5fd;
+}
 .cb-error-heading {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   color: #fda4af;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 .cb-error {
   color: #fecaca;
-  font-size: 13px;
+  font-size: 11px;
+}
+.cb-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e4e4e7;
 }
 .cb-empty {
-  font-size: 13px;
-  color: #d4d4d8;
+  font-size: 11px;
+  color: #a1a1aa;
+  margin-top: 4px;
 }
 `;
 
 const formatDuration = (minutes = 0) => {
   const safe = Number.isFinite(minutes) ? minutes : 0;
   const totalMinutes = Math.max(0, Math.round(safe));
-  const hours = Math.floor(totalMinutes / 60);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
   const mins = totalMinutes % 60;
+  if (days > 0) {
+    if (hours === 0 && mins === 0) return `${days}d`;
+    if (mins === 0) return `${days}d ${hours}h`;
+    if (hours === 0) return `${days}d ${mins}m`;
+    return `${days}d ${hours}h ${mins}m`;
+  }
   if (hours === 0) return `${mins}m`;
   if (mins === 0) return `${hours}h`;
   return `${hours}h ${mins}m`;
 };
 
-const formatUpdatedLabel = (iso) => {
+const formatResetTime = (iso) => {
   const date = new Date(iso || Date.now());
-  return date.toLocaleTimeString(undefined, {
-    hour: 'numeric',
+  return date.toLocaleString('sv-SE', {
+    weekday: 'short',
+    hour: '2-digit',
     minute: '2-digit',
-    hour12: true,
+    hour12: false,
+    timeZone: 'Europe/Stockholm',
+  });
+};
+
+const formatUpdatedTime = (iso) => {
+  const date = new Date(iso || Date.now());
+  return date.toLocaleString('sv-SE', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+    timeZone: 'Europe/Stockholm',
   });
 };
 
@@ -175,51 +206,59 @@ const Frame = ({ children }) => (
 
 const UsageWindow = ({ label, window }) => {
   if (!window) return null;
-
   const usageClass = usageClassMap[window.usage_level] ?? usageClassMap.normal;
-  const resetIn = formatDuration(window.resets_in_minutes);
 
   return (
     <div className="cb-window">
-      <div className="cb-window-header">
-        <span className="cb-label">{label}</span>
+      <span className="cb-window-label">{label}</span>
+      <div className="cb-bar-wrap">
+        <div className="cb-bar">
+          <div
+            className={`cb-fill ${usageClass}`}
+            style={{ width: `${Math.min(100, Math.max(0, window.utilization)).toFixed(1)}%` }}
+          />
+        </div>
         <span className="cb-percent">{window.utilization.toFixed(0)}%</span>
       </div>
-      <div className="cb-bar">
-        <div
-          className={`cb-fill ${usageClass}`}
-          style={{ width: `${Math.min(100, Math.max(0, window.utilization)).toFixed(1)}%` }}
-        />
-      </div>
-      <div className="cb-reset">Resets in {resetIn}</div>
+    </div>
+  );
+};
+
+const ResetRow = ({ label, window }) => {
+  if (!window) return null;
+  const time = formatResetTime(window.resets_at);
+  const duration = formatDuration(window.resets_in_minutes);
+  return (
+    <div className="cb-reset">
+      <span className="cb-reset-label">{label}</span>
+      <span>{time} ({duration})</span>
     </div>
   );
 };
 
 const ActiveCard = ({ data }) => {
-  const updatedLabel = formatUpdatedLabel(data.updated_at);
   const hasExtraUsage = data.extra_usage?.is_enabled;
+  const updatedLabel = formatUpdatedTime(data.updated_at);
 
   return (
     <Frame>
       <div className="cb-header">
-        <span className="cb-title">Claude Code Usage</span>
+        <span className="cb-title">Claude Code</span>
         <span className="cb-pill">Live</span>
       </div>
       <div className="cb-windows">
-        <UsageWindow label="5-Hour Window" window={data.five_hour} />
-        <UsageWindow label="7-Day (All Models)" window={data.seven_day} />
-        <UsageWindow label="7-Day (Sonnet)" window={data.seven_day_sonnet} />
-        {data.seven_day_opus && (
-          <UsageWindow label="7-Day (Opus)" window={data.seven_day_opus} />
-        )}
+        <UsageWindow label="5-hour" window={data.five_hour} />
+        <UsageWindow label="7-day" window={data.seven_day} />
+        <UsageWindow label="Sonnet" window={data.seven_day_sonnet} />
+        {data.seven_day_opus && <UsageWindow label="Opus" window={data.seven_day_opus} />}
+      </div>
+      <div className="cb-resets">
+        <ResetRow label="5-hour" window={data.five_hour} />
+        <ResetRow label="7-day" window={data.seven_day} />
       </div>
       {hasExtraUsage && (
         <div className="cb-extra">
-          Extra usage enabled
-          {data.extra_usage.utilization != null && (
-            <> · {data.extra_usage.utilization.toFixed(0)}% of limit</>
-          )}
+          Extra usage {data.extra_usage.utilization != null && `· ${data.extra_usage.utilization.toFixed(0)}%`}
         </div>
       )}
       <div className="cb-updated">Updated {updatedLabel}</div>
