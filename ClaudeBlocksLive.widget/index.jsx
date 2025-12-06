@@ -1,5 +1,5 @@
 export const command = "/Users/js/code/ubersicht/claude-code-stats/ClaudeBlocksLive.widget/claude-blocks";
-export const refreshFrequency = 15 * 1000;
+export const refreshFrequency = 30 * 1000;
 
 export const className = `
   left: 360px;
@@ -14,8 +14,8 @@ const styles = `
   background: rgba(16, 16, 20, 0.78);
   padding: 16px 20px;
   border-radius: 14px;
-  min-width: 320px;
-  max-width: 420px;
+  min-width: 300px;
+  max-width: 380px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(16px);
 }
@@ -27,16 +27,10 @@ const styles = `
   color: #a1a1aa;
   align-items: center;
 }
-.cb-account {
-  text-align: right;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.cb-session-label {
+.cb-title {
   font-weight: 600;
   color: #e4e4e7;
-  font-size: 13px;
+  font-size: 14px;
 }
 .cb-pill {
   display: inline-flex;
@@ -57,37 +51,40 @@ const styles = `
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #facc15;
-  box-shadow: 0 0 6px rgba(250, 204, 21, 0.8);
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.8);
+}
+.cb-windows {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 .cb-window {
-  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  padding: 12px;
+}
+.cb-window-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
 }
 .cb-label {
   font-size: 13px;
   font-weight: 600;
   color: #e4e4e7;
 }
-.cb-usage {
-  font-size: 12px;
-  color: #d4d4d8;
-  margin-top: 2px;
-}
-.cb-usage-sub {
-  font-size: 12px;
-  color: #a1a1aa;
-  margin-top: 2px;
-}
-.cb-limit {
-  font-size: 12px;
-  color: #a1a1aa;
-  margin-top: 4px;
+.cb-percent {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f4f4f5;
 }
 .cb-bar {
   width: 100%;
   background: rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  height: 8px;
+  border-radius: 6px;
+  height: 6px;
   margin-top: 8px;
   overflow: hidden;
 }
@@ -96,7 +93,7 @@ const styles = `
   transition: width 0.35s ease;
 }
 .cb-fill--normal {
-  background: linear-gradient(90deg, #f97316, #c084fc);
+  background: linear-gradient(90deg, #22c55e, #10b981);
 }
 .cb-fill--warn {
   background: linear-gradient(90deg, #facc15, #f97316);
@@ -108,74 +105,24 @@ const styles = `
   background: linear-gradient(90deg, #ef4444, #dc2626);
 }
 .cb-reset {
-  font-size: 12px;
+  font-size: 11px;
   color: #a1a1aa;
   margin-top: 6px;
 }
-.cb-warning {
-  margin-top: 10px;
+.cb-extra {
+  margin-top: 14px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(248, 113, 113, 0.12);
-  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.35);
   font-size: 12px;
-  color: #fecdd3;
+  color: #ddd6fe;
 }
-.cb-warning--moderate {
-  background: rgba(234, 179, 8, 0.12);
-  border-color: rgba(234, 179, 8, 0.4);
-  color: #fef3c7;
-}
-.cb-stats {
-  margin-top: 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.cb-stat {
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 12px;
-  padding: 10px 12px;
-}
-.cb-stat-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #a1a1aa;
-}
-.cb-stat-value {
-  font-size: 18px;
-  font-weight: 600;
-  color: #f4f4f5;
-  margin-top: 2px;
-}
-.cb-stat-sub {
-  font-size: 11px;
-  color: #a1a1aa;
-  margin-top: 2px;
-}
-.cb-meta {
-  margin-top: 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.cb-meta-item {
-  font-size: 12px;
-  color: #d4d4d8;
-}
-.cb-meta-label {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #a1a1aa;
-  margin-bottom: 2px;
-}
-.cb-message {
-  font-size: 13px;
-  color: #d4d4d8;
+.cb-updated {
   margin-top: 12px;
+  font-size: 11px;
+  color: #71717a;
+  text-align: right;
 }
 .cb-error-heading {
   font-size: 14px;
@@ -193,54 +140,23 @@ const styles = `
 }
 `;
 
-const numberFormatter = new Intl.NumberFormat('en-US');
-
-const formatTokens = (value) => numberFormatter.format(Math.max(0, Math.round(value ?? 0)));
-
 const formatDuration = (minutes = 0) => {
   const safe = Number.isFinite(minutes) ? minutes : 0;
   const totalMinutes = Math.max(0, Math.round(safe));
   const hours = Math.floor(totalMinutes / 60);
   const mins = totalMinutes % 60;
-  if (hours === 0) {
-    return `${mins}m`;
-  }
-  if (mins === 0) {
-    return `${hours}h`;
-  }
+  if (hours === 0) return `${mins}m`;
+  if (mins === 0) return `${hours}h`;
   return `${hours}h ${mins}m`;
-};
-
-const formatMoney = (value = 0) => `$${(Number.isFinite(value) ? value : 0).toFixed(2)}`;
-
-const formatBurnRate = (value = 0) => {
-  if (!Number.isFinite(value)) {
-    return '—';
-  }
-  if (value >= 1000) {
-    return `${(value / 1000).toFixed(1)}k tpm`;
-  }
-  if (value >= 1) {
-    return `${value.toFixed(0)} tpm`;
-  }
-  return `${value.toFixed(1)} tpm`;
 };
 
 const formatUpdatedLabel = (iso) => {
   const date = new Date(iso || Date.now());
-  const day = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  const time = date.toLocaleTimeString(undefined, {
+  return date.toLocaleTimeString(undefined, {
     hour: 'numeric',
     minute: '2-digit',
-    second: '2-digit',
     hour12: true,
   });
-  return `${day} • ${time}`;
-};
-
-const formatResetLabel = (iso) => {
-  const date = new Date(iso || Date.now());
-  return date.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 };
 
 const usageClassMap = {
@@ -250,32 +166,6 @@ const usageClassMap = {
   over: 'cb-fill--over',
 };
 
-const warningClass = (severity) => {
-  if (severity === 'moderate') {
-    return 'cb-warning cb-warning--moderate';
-  }
-  if (severity) {
-    return 'cb-warning';
-  }
-  return null;
-};
-
-const rateIndicator = (rate) => {
-  if (!Number.isFinite(rate)) {
-    return 'No burn data';
-  }
-  if (rate >= 1000) {
-    return '⚡ High throughput';
-  }
-  if (rate >= 500) {
-    return '⚠︎ Moderate burn';
-  }
-  if (rate > 0) {
-    return '✓ Normal burn';
-  }
-  return 'No burn data';
-};
-
 const Frame = ({ children }) => (
   <div className="claudebar">
     <style>{styles}</style>
@@ -283,91 +173,56 @@ const Frame = ({ children }) => (
   </div>
 );
 
+const UsageWindow = ({ label, window }) => {
+  if (!window) return null;
+
+  const usageClass = usageClassMap[window.usage_level] ?? usageClassMap.normal;
+  const resetIn = formatDuration(window.resets_in_minutes);
+
+  return (
+    <div className="cb-window">
+      <div className="cb-window-header">
+        <span className="cb-label">{label}</span>
+        <span className="cb-percent">{window.utilization.toFixed(0)}%</span>
+      </div>
+      <div className="cb-bar">
+        <div
+          className={`cb-fill ${usageClass}`}
+          style={{ width: `${Math.min(100, Math.max(0, window.utilization)).toFixed(1)}%` }}
+        />
+      </div>
+      <div className="cb-reset">Resets in {resetIn}</div>
+    </div>
+  );
+};
+
 const ActiveCard = ({ data }) => {
-  const usageClass = usageClassMap[data.usage_level] ?? usageClassMap.normal;
-  const warning = data.warning;
-  const warningClassName = warningClass(warning?.severity);
-  const burnRateValue = data.burn_rate ? formatBurnRate(data.burn_rate.tokens_per_minute) : '—';
-  const burnRateSub = data.burn_rate
-    ? rateIndicator(data.burn_rate.indicator_rate)
-    : 'No burn data';
-  const projectionValue = data.projection
-    ? `${formatTokens(data.projection.projected_tokens)} tokens`
-    : '—';
-  const projectionSub = data.projection
-    ? `${formatDuration(data.projection.remaining_minutes)} remaining`
-    : 'Awaiting activity';
-  const projectedCost = data.projection ? formatMoney(data.projection.projected_cost) : '—';
-  const projectedCostSub = data.projection ? 'If burn holds' : 'Need more data';
-  const modelsLabel = data.models?.length ? data.models.join(', ') : '—';
-  const activeFor = formatDuration(Math.min(data.elapsed_minutes, data.block_duration_minutes));
-  const timeRemaining = formatDuration(data.remaining_minutes);
-  const lastActivity = `${formatDuration(data.last_activity_minutes)} ago`;
   const updatedLabel = formatUpdatedLabel(data.updated_at);
-  const resetLabel = formatResetLabel(data.block_end);
-  const blockLabel = `Active ${data.session_label}`;
+  const hasExtraUsage = data.extra_usage?.is_enabled;
 
   return (
     <Frame>
       <div className="cb-header">
-        <div className="cb-updated">Updated {updatedLabel}</div>
-        <div className="cb-account">
-          <span className="cb-session-label">Claude Code · {data.session_label}</span>
-          <span className="cb-pill">Live</span>
-        </div>
+        <span className="cb-title">Claude Code Usage</span>
+        <span className="cb-pill">Live</span>
       </div>
-      <div className="cb-window">
-        <div className="cb-label">{blockLabel}</div>
-        <div className="cb-usage">
-          {data.used_percent.toFixed(1)}% used · {formatTokens(data.tokens_used)} tokens consumed
-        </div>
-        <div className="cb-usage-sub">
-          {data.remaining_percent.toFixed(1)}% left · {formatTokens(data.tokens_remaining)} tokens remaining
-        </div>
-        <div className="cb-limit">Token limit: {formatTokens(data.token_limit)} tokens</div>
-        <div className="cb-bar">
-          <div
-            className={`cb-fill ${usageClass}`}
-            style={{ width: `${Math.min(100, Math.max(0, data.used_percent)).toFixed(2)}%` }}
-          />
-        </div>
-        <div className="cb-reset">
-          Resets {resetLabel} • {timeRemaining} remaining
-        </div>
+      <div className="cb-windows">
+        <UsageWindow label="5-Hour Window" window={data.five_hour} />
+        <UsageWindow label="7-Day (All Models)" window={data.seven_day} />
+        <UsageWindow label="7-Day (Sonnet)" window={data.seven_day_sonnet} />
+        {data.seven_day_opus && (
+          <UsageWindow label="7-Day (Opus)" window={data.seven_day_opus} />
+        )}
       </div>
-      {warning && warningClassName ? (
-        <div className={warningClassName}>{warning.message}</div>
-      ) : null}
-      <div className="cb-stats">
-        <div className="cb-stat">
-          <div className="cb-stat-label">Burn rate</div>
-          <div className="cb-stat-value">{burnRateValue}</div>
-          <div className="cb-stat-sub">{burnRateSub}</div>
+      {hasExtraUsage && (
+        <div className="cb-extra">
+          Extra usage enabled
+          {data.extra_usage.utilization != null && (
+            <> · {data.extra_usage.utilization.toFixed(0)}% of limit</>
+          )}
         </div>
-        <div className="cb-stat">
-          <div className="cb-stat-label">Projected tokens</div>
-          <div className="cb-stat-value">{projectionValue}</div>
-          <div className="cb-stat-sub">{projectionSub}</div>
-        </div>
-      </div>
-      <div className="cb-meta">
-        <div className="cb-meta-item">
-          <span className="cb-meta-label">Active for</span>
-          {activeFor}
-        </div>
-        <div className="cb-meta-item">
-          <span className="cb-meta-label">Time remaining</span>
-          {timeRemaining}
-        </div>
-        <div className="cb-meta-item">
-          <span className="cb-meta-label">Last activity</span>
-          {lastActivity}
-        </div>
-        <div className="cb-meta-item">
-          <span className="cb-meta-label">Models</span>
-          {modelsLabel}
-        </div>
-      </div>
+      )}
+      <div className="cb-updated">Updated {updatedLabel}</div>
     </Frame>
   );
 };
@@ -388,9 +243,7 @@ const ErrorCard = ({ title, message }) => (
 
 const parsePayload = (raw) => {
   const trimmed = (raw || '').trim();
-  if (!trimmed) {
-    return null;
-  }
+  if (!trimmed) return null;
   try {
     return JSON.parse(trimmed);
   } catch (err) {
