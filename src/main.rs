@@ -37,8 +37,8 @@ struct ActivePayload {
 #[derive(Serialize, Clone)]
 struct UsageWindow {
     utilization: f64,
-    resets_at: String,
-    resets_in_minutes: f64,
+    resets_at: Option<String>,
+    resets_in_minutes: Option<f64>,
     usage_level: UsageLevel,
 }
 
@@ -76,8 +76,9 @@ struct CachedResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 struct ApiWindow {
-    utilization: f64,
-    resets_at: String,
+    // API sometimes returns null for these fields; keep them optional to avoid decode errors
+    utilization: Option<f64>,
+    resets_at: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -141,7 +142,9 @@ fn run() -> Result<WidgetPayload> {
         updated_at: cached_at.to_rfc3339(),
     };
 
-    Ok(WidgetPayload::Active { data: Box::new(data) })
+    Ok(WidgetPayload::Active {
+        data: Box::new(data),
+    })
 }
 
 fn get_cache_path() -> PathBuf {
@@ -180,18 +183,20 @@ fn get_usage_with_cache(now: DateTime<Utc>) -> Result<(ApiResponse, DateTime<Utc
 }
 
 fn to_usage_window(api: &ApiWindow, now: DateTime<Utc>) -> UsageWindow {
-    let resets_in_minutes = parse_reset_time(&api.resets_at)
-        .map(|reset| {
-            let delta = reset.signed_duration_since(now);
-            (delta.num_seconds() as f64 / 60.0).max(0.0)
-        })
-        .unwrap_or(0.0);
+    let utilization = api.utilization.unwrap_or(0.0);
+
+    let reset_dt = api.resets_at.as_deref().and_then(parse_reset_time);
+
+    let resets_in_minutes = reset_dt.map(|reset| {
+        let delta = reset.signed_duration_since(now);
+        (delta.num_seconds() as f64 / 60.0).max(0.0)
+    });
 
     UsageWindow {
-        utilization: api.utilization,
+        utilization,
         resets_at: api.resets_at.clone(),
         resets_in_minutes,
-        usage_level: usage_level(api.utilization),
+        usage_level: usage_level(utilization),
     }
 }
 
@@ -256,19 +261,26 @@ fn fetch_usage(token: &str) -> Result<ApiResponse> {
         .header("Accept", "application/json, text/plain, */*")
         .header("Content-Type", "application/json")
         .header("anthropic-version", "2023-06-01")
-        .header("anthropic-beta", "oauth-2025-04-20,fine-grained-tool-streaming-2025-05-14")
+        .header(
+            "anthropic-beta",
+            "oauth-2025-04-20,fine-grained-tool-streaming-2025-05-14",
+        )
         .header("anthropic-dangerous-direct-browser-access", "true")
         .timeout(std::time::Duration::from_secs(30))
         .send()?;
 
-    if !response.status().is_success() {
+    let status = response.status();
+    let body = response.text()?;
+
+    if !status.is_success() {
         return Err(anyhow!(
             "API request failed with status {}: {}",
-            response.status(),
-            response.text().unwrap_or_default()
+            status,
+            body
         ));
     }
 
-    let usage: ApiResponse = response.json()?;
+    let usage: ApiResponse = serde_json::from_str(&body)
+        .map_err(|err| anyhow!("error decoding response body: {err}; body: {body}"))?;
     Ok(usage)
 }

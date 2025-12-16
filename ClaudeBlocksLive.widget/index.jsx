@@ -158,7 +158,9 @@ const formatDuration = (minutes = 0) => {
 };
 
 const formatResetTime = (iso) => {
-  const date = new Date(iso || Date.now());
+  if (!iso) return 'Unknown reset';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Unknown reset';
   return date.toLocaleString('sv-SE', {
     weekday: 'short',
     hour: '2-digit',
@@ -195,9 +197,16 @@ const Frame = ({ children }) => (
 
 const UsageWindow = ({ label, window, showReset }) => {
   if (!window) return null;
+  const utilization = Number.isFinite(window.utilization) ? window.utilization : 0;
   const usageClass = usageClassMap[window.usage_level] ?? usageClassMap.normal;
-  const resetTime = showReset ? formatResetTime(window.resets_at) : null;
-  const resetDuration = showReset ? formatDuration(window.resets_in_minutes) : null;
+
+  const resetMinutes = typeof window.resets_in_minutes === 'number' && Number.isFinite(window.resets_in_minutes)
+    ? window.resets_in_minutes
+    : null;
+
+  const hasReset = showReset && typeof window.resets_at === 'string' && resetMinutes !== null;
+  const resetTime = hasReset ? formatResetTime(window.resets_at) : null;
+  const resetDuration = hasReset ? formatDuration(resetMinutes) : null;
 
   return (
     <div className="cb-window-wrap">
@@ -207,13 +216,13 @@ const UsageWindow = ({ label, window, showReset }) => {
           <div className="cb-bar">
             <div
               className={`cb-fill ${usageClass}`}
-              style={{ width: `${Math.min(100, Math.max(0, window.utilization)).toFixed(1)}%` }}
+              style={{ width: `${Math.min(100, Math.max(0, utilization)).toFixed(1)}%` }}
             />
           </div>
-          <span className="cb-percent">{window.utilization.toFixed(0)}%</span>
+          <span className="cb-percent">{utilization.toFixed(0)}%</span>
         </div>
       </div>
-      {showReset && <div className="cb-reset">{resetTime} ({resetDuration})</div>}
+      {hasReset && <div className="cb-reset">{resetTime} ({resetDuration})</div>}
     </div>
   );
 };
