@@ -1,5 +1,5 @@
 use std::io::{Read, Write};
-use std::os::fd::{AsFd, AsRawFd, FromRawFd};
+use std::os::fd::{AsFd, AsRawFd, FromRawFd, IntoRawFd};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
@@ -40,7 +40,6 @@ fn run_cli_probe() -> Result<ApiResponse> {
         .map_err(|e| anyhow!("openpty failed: {e}"))?;
 
     let slave_fd = pty.slave.as_raw_fd();
-    let master_fd = pty.master.as_raw_fd();
 
     match unsafe { nix::unistd::fork() } {
         Ok(nix::unistd::ForkResult::Child) => {
@@ -60,6 +59,9 @@ fn run_cli_probe() -> Result<ApiResponse> {
         }
         Ok(nix::unistd::ForkResult::Parent { child }) => {
             drop(pty.slave);
+            // Convert OwnedFd to raw fd, relinquishing ownership so that
+            // interact_with_pty's File::from_raw_fd is the sole owner.
+            let master_fd = pty.master.into_raw_fd();
 
             let result = interact_with_pty(master_fd);
 
